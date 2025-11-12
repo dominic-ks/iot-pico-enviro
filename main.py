@@ -1,0 +1,92 @@
+import sys
+import time
+import json
+import select
+from pms5003 import PMS5003
+import machine
+
+# Initialize the LED
+led = machine.Pin("LED", machine.Pin.OUT)
+led.on()
+
+# Initialize the PMS5003 sensor
+pms5003 = PMS5003(
+    uart=machine.UART(1, tx=machine.Pin(4), rx=machine.Pin(5), baudrate=9600),
+    pin_enable=machine.Pin(3),
+    pin_reset=machine.Pin(2),
+    mode="active"
+)
+
+def process_command(command, request_meta=None):
+    if command == 'read-pms5003':
+        try:
+            # Trigger a sensor reading
+            data = pms5003.read()
+            # Convert the sensor data to JSON
+            response_data = [
+                {"slug": "pm1_0_standard", "name": "PM1.0 (standard)", "value": data.pm_ug_per_m3(1.0)},
+                {"slug": "pm2_5_standard", "name": "PM2.5 (standard)", "value": data.pm_ug_per_m3(2.5)},
+                {"slug": "pm10_standard", "name": "PM10 (standard)", "value": data.pm_ug_per_m3(10)},
+                {"slug": "pm1_0_atmos", "name": "PM1.0 (atmospheric)", "value": data.pm_ug_per_m3(1.0, atmospheric_environment=True)},
+                {"slug": "pm2_5_atmos", "name": "PM2.5 (atmospheric)", "value": data.pm_ug_per_m3(2.5, atmospheric_environment=True)},
+                {"slug": "pm10_atmos", "name": "PM10 (atmospheric)", "value": data.pm_ug_per_m3(10, atmospheric_environment=True)},
+                {"slug": "particles_0_3um", "name": ">0.3um in 0.1L air", "value": data.pm_per_1l_air(0.3)},
+                {"slug": "particles_0_5um", "name": ">0.5um in 0.1L air", "value": data.pm_per_1l_air(0.5)},
+                {"slug": "particles_1_0um", "name": ">1.0um in 0.1L air", "value": data.pm_per_1l_air(1.0)},
+                {"slug": "particles_2_5um", "name": ">2.5um in 0.1L air", "value": data.pm_per_1l_air(2.5)},
+                {"slug": "particles_5_0um", "name": ">5.0um in 0.1L air", "value": data.pm_per_1l_air(5.0)},
+                {"slug": "particles_10um", "name": ">10um in 0.1L air", "value": data.pm_per_1l_air(10)},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    else:
+        response = {"receivedCommand": command, "status": "fail", "data": "Unknown command"}
+
+    # Include requestMeta if provided
+    if request_meta is not None:
+        response["requestMeta"] = request_meta
+
+    return response
+
+def read_input():
+    # Read non-blocking input with select
+    if select.select([sys.stdin], [], [], 0)[0]:
+        line = sys.stdin.readline().strip()
+        if not line:
+            return None
+        return line
+    return None
+
+def write_output(response):
+    # Ensure response is a single line JSON and properly terminated
+    print(response + "\n")
+
+def main():
+    while True:
+        input_line = read_input()
+        if input_line:
+            try:
+                # Expecting the entire input line to be a JSON object
+                command_json = json.loads(input_line)
+                command = command_json.get("command")
+                request_meta = command_json.get("requestMeta")  # Extract requestMeta
+                print(command)
+                if command:
+                    response = process_command(command, request_meta)  # Pass requestMeta
+                else:
+                    response = {"status": "fail", "data": "Invalid command format"}
+            except json.JSONDecodeError as e:
+                response = {"status": "fail", "data": "Invalid JSON format: " + str(e)}
+            
+            response_json = json.dumps(response)
+            write_output(response_json)
+            
+            # Small delay to avoid reading back echoed data
+            time.sleep(0.1)
+        
+        # Small delay in the main loop to avoid busy-waiting
+        time.sleep(0.1)
+
+if __name__ == "__main__":
+    main()
