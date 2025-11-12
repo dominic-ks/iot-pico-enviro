@@ -4,6 +4,7 @@ import json
 import select
 from pms5003 import PMS5003
 import machine
+from adc import read_mq135
 
 # Initialize the LED
 led = machine.Pin("LED", machine.Pin.OUT)
@@ -20,9 +21,8 @@ pms5003 = PMS5003(
 def process_command(command, request_meta=None):
     if command == 'read-pms5003':
         try:
-            # Trigger a sensor reading
+            # ...existing code...
             data = pms5003.read()
-            # Convert the sensor data to JSON
             response_data = [
                 {"slug": "pm1_0_standard", "name": "PM1.0 (standard)", "value": data.pm_ug_per_m3(1.0)},
                 {"slug": "pm2_5_standard", "name": "PM2.5 (standard)", "value": data.pm_ug_per_m3(2.5)},
@@ -38,6 +38,12 @@ def process_command(command, request_meta=None):
                 {"slug": "particles_10um", "name": ">10um in 0.1L air", "value": data.pm_per_1l_air(10)},
             ]
             response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-mq135':
+        try:
+            mq135_data = read_mq135()
+            response = {"receivedCommand": command, "status": "success", "data": mq135_data}
         except Exception as e:
             response = {"receivedCommand": command, "status": "fail", "data": str(e)}
     else:
