@@ -5,6 +5,7 @@ import select
 from pms5003 import PMS5003
 import machine
 from adc import read_mq135
+from mics6814 import read_mics6814
 
 # Initialize the LED
 led = machine.Pin("LED", machine.Pin.OUT)
@@ -44,6 +45,12 @@ def process_command(command, request_meta=None):
         try:
             mq135_data = read_mq135()
             response = {"receivedCommand": command, "status": "success", "data": mq135_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-mics6814':
+        try:
+            mics6814_data = read_mics6814()
+            response = {"receivedCommand": command, "status": "success", "data": mics6814_data}
         except Exception as e:
             response = {"receivedCommand": command, "status": "fail", "data": str(e)}
     else:
