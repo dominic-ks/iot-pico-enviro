@@ -44,13 +44,25 @@ def process_command(command, request_meta=None):
     elif command == 'read-mq135':
         try:
             mq135_data = read_mq135()
-            response = {"receivedCommand": command, "status": "success", "data": mq135_data}
+            response_data = [
+                {"slug": "adc", "name": "ADC Reading", "value": mq135_data["adc"]},
+                {"slug": "adcmax", "name": "ADC Max", "value": mq135_data["adcmax"]},
+                {"slug": "rsro", "name": "RS/RO Ratio", "value": mq135_data["rsro"]},
+                {"slug": "lnrsroa", "name": "ln(RS/RO/A)", "value": mq135_data["lnrsroa"]},
+                {"slug": "ppm", "name": "CO2 PPM", "value": mq135_data["ppm"]},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
         except Exception as e:
             response = {"receivedCommand": command, "status": "fail", "data": str(e)}
     elif command == 'read-mics6814':
         try:
             mics6814_data = read_mics6814()
-            response = {"receivedCommand": command, "status": "success", "data": mics6814_data}
+            response_data = [
+                {"slug": "oxidising", "name": "Oxidising", "value": mics6814_data["oxidising"]},
+                {"slug": "reducing", "name": "Reducing", "value": mics6814_data["reducing"]},
+                {"slug": "nh3", "name": "NH3", "value": mics6814_data["nh3"]},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
         except Exception as e:
             response = {"receivedCommand": command, "status": "fail", "data": str(e)}
     else:
