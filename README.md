@@ -5,7 +5,9 @@ MicroPython firmware for a Raspberry Pi Pico that exposes a simple JSON-over-ser
 ## Supported sensors
 - **PMS5003 particulate matter sensor** (UART on pins 4/5 with enable on pin 3 and reset on pin 2) for PM1.0/2.5/10 mass concentrations and particle counts at multiple size bins.
 - **MQ135 gas sensor** (analog input on pin 27 with optional digital pin 26 for status LED) for CO₂ estimation along with raw ADC and RS/RO values.
-- **Pimoroni MICS6814 breakout** over I²C (SDA 16, SCL 17 by default) for oxidising, reducing, and NH₃ gas measurements.
+- **Pimoroni MICS6814 breakout** over I²C (SDA 16, SCL 17 by default) for oxidising, reducing, and NH₃ gas measurements. To us
+e this sensor, flash the Pico with the relevant Pimoroni MicroPython build described in their getting-started guide: https://le
+arn.pimoroni.com/article/getting-started-with-pico.
 - **Planned: DHT22 temperature/humidity sensor** will be added next for combined ambient temperature and relative humidity readings.
 
 ## Serial JSON API
