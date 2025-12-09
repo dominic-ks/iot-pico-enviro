@@ -4,6 +4,8 @@ import json
 import select
 from pms5003 import PMS5003
 import machine
+from adc import read_mq135
+from mics6814 import read_mics6814
 
 # Initialize the LED
 led = machine.Pin("LED", machine.Pin.OUT)
@@ -20,9 +22,8 @@ pms5003 = PMS5003(
 def process_command(command, request_meta=None):
     if command == 'read-pms5003':
         try:
-            # Trigger a sensor reading
+            # ...existing code...
             data = pms5003.read()
-            # Convert the sensor data to JSON
             response_data = [
                 {"slug": "pm1_0_standard", "name": "PM1.0 (standard)", "value": data.pm_ug_per_m3(1.0)},
                 {"slug": "pm2_5_standard", "name": "PM2.5 (standard)", "value": data.pm_ug_per_m3(2.5)},
@@ -36,6 +37,30 @@ def process_command(command, request_meta=None):
                 {"slug": "particles_2_5um", "name": ">2.5um in 0.1L air", "value": data.pm_per_1l_air(2.5)},
                 {"slug": "particles_5_0um", "name": ">5.0um in 0.1L air", "value": data.pm_per_1l_air(5.0)},
                 {"slug": "particles_10um", "name": ">10um in 0.1L air", "value": data.pm_per_1l_air(10)},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-mq135':
+        try:
+            mq135_data = read_mq135()
+            response_data = [
+                {"slug": "adc", "name": "ADC Reading", "value": mq135_data["adc"]},
+                {"slug": "adcmax", "name": "ADC Max", "value": mq135_data["adcmax"]},
+                {"slug": "rsro", "name": "RS/RO Ratio", "value": mq135_data["rsro"]},
+                {"slug": "lnrsroa", "name": "ln(RS/RO/A)", "value": mq135_data["lnrsroa"]},
+                {"slug": "ppm", "name": "CO2 PPM", "value": mq135_data["ppm"]},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-mics6814':
+        try:
+            mics6814_data = read_mics6814()
+            response_data = [
+                {"slug": "oxidising", "name": "Oxidising", "value": mics6814_data["oxidising"]},
+                {"slug": "reducing", "name": "Reducing", "value": mics6814_data["reducing"]},
+                {"slug": "nh3", "name": "NH3", "value": mics6814_data["nh3"]},
             ]
             response = {"receivedCommand": command, "status": "success", "data": response_data}
         except Exception as e:
