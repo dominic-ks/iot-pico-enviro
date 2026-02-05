@@ -6,6 +6,7 @@ from pms5003 import PMS5003
 import machine
 from adc import read_mq135
 from mics6814 import read_mics6814
+from dht22 import read_dht22
 
 # Initialize the LED
 led = machine.Pin("LED", machine.Pin.OUT)
@@ -61,6 +62,16 @@ def process_command(command, request_meta=None):
                 {"slug": "oxidising", "name": "Oxidising", "value": mics6814_data["oxidising"]},
                 {"slug": "reducing", "name": "Reducing", "value": mics6814_data["reducing"]},
                 {"slug": "nh3", "name": "NH3", "value": mics6814_data["nh3"]},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-dht22':
+        try:
+            dht22_data = read_dht22()
+            response_data = [
+                {"slug": "temperature", "name": "Temperature (°C)", "value": dht22_data["temperature"]},
+                {"slug": "humidity", "name": "Humidity (%)", "value": dht22_data["humidity"]},
             ]
             response = {"receivedCommand": command, "status": "success", "data": response_data}
         except Exception as e:
