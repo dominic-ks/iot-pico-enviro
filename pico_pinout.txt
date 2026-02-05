@@ -1,0 +1,26 @@
+This assumes standard Pico pin numbering (GP0-GP27). Pins not mentioned are unused in the code. Note that some sensors (like MQ135 and MICS-6814) also require power connections (3.3V and GND), but those aren't GPIO-specific.
+
+### Raspberry Pi Pico Pinout (Used Pins Only)
+```
+GP2  (Pin 4):  Output - PMS5003 sensor reset pin
+GP3  (Pin 5):  Output - PMS5003 sensor enable pin
+GP4  (Pin 6):  Output - UART1 TX (connected to PMS5003 sensor TX)
+GP5  (Pin 7):  Input  - UART1 RX (connected to PMS5003 sensor RX)
+GP6  (Pin 9):  Input  - DHT22 sensor data pin (with pull-up resistor to 3.3V)
+GP16 (Pin 21): I2C0 SDA (connected to MICS-6814 sensor SDA)
+GP17 (Pin 22): I2C0 SCL (connected to MICS-6814 sensor SCL)
+GP25 (Pin 25): Output - Onboard LED (used for status/indication, e.g., MQ135 threshold alerts)
+GP26 (Pin 31): Input  - Digital pin (likely connected to MQ135 sensor for digital output)
+GP27 (Pin 32): ADC1   - Analog input (connected to MQ135 sensor analog output)
+```
+
+### Additional Notes
+- **I2C (MICS-6814)**: Uses I2C0 with default pull-ups (internal or external resistors may be needed if not provided by the breakout board).
+- **UART (PMS5003)**: Uses UART1 at 9600 baud for serial communication with the particulate sensor.
+- **ADC (MQ135)**: GP27 is ADC channel 1 (ADC1). The code reads 16-bit values and performs calculations for CO2 PPM estimation.
+- **DHT22**: Uses a single data pin (GP6) for temperature and humidity readings. Requires a 10kΩ pull-up resistor between the data pin and 3.3V (internal pull-up is enabled in code, but external is recommended for reliability).
+- **LED**: The onboard LED (GP25) is used for visual feedback (e.g., turns on when MQ135 PPM > 425).
+- **Power/GND**: All sensors need 3.3V and GND connections, but these aren't assigned to specific GPIOs.
+- If you're using a breakout board (e.g., Pimoroni Breakout Garden), the pin mappings might be pre-wired—double-check your hardware setup.
+
+If you provide more details about your wiring or need a visual diagram, I can help refine this! Let me know if any pins seem incorrect based on your setup.
