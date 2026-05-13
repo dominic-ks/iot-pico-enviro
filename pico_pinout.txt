@@ -4,8 +4,8 @@ This assumes standard Pico pin numbering (GP0-GP27). Pins not mentioned are unus
 ```
 GP2  (Pin 4):  Output - PMS5003 sensor reset pin
 GP3  (Pin 5):  Output - PMS5003 sensor enable pin
-GP4  (Pin 6):  Output - UART1 TX (connected to PMS5003 sensor TX)
-GP5  (Pin 7):  Input  - UART1 RX (connected to PMS5003 sensor RX)
+GP4  (Pin 6):  Output - UART1 TX (connected to PMS5003 sensor RX)
+GP5  (Pin 7):  Input  - UART1 RX (connected to PMS5003 sensor TX)
 GP6  (Pin 9):  Input  - DHT22 sensor data pin (with pull-up resistor to 3.3V)
 GP16 (Pin 21): I2C0 SDA (connected to MICS-6814 sensor SDA)
 GP17 (Pin 22): I2C0 SCL (connected to MICS-6814 sensor SCL)
