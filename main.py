@@ -13,17 +13,22 @@ led = machine.Pin("LED", machine.Pin.OUT)
 led.on()
 
 # Initialize the PMS5003 sensor
-pms5003 = PMS5003(
-    uart=machine.UART(1, tx=machine.Pin(4), rx=machine.Pin(5), baudrate=9600),
-    pin_enable=machine.Pin(3),
-    pin_reset=machine.Pin(2),
-    mode="active"
-)
+pms5003 = None
+try:
+    pms5003 = PMS5003(
+        uart=machine.UART(1, tx=machine.Pin(4), rx=machine.Pin(5), baudrate=9600),
+        pin_enable=machine.Pin(3),
+        pin_reset=machine.Pin(2),
+        mode="active"
+    )
+except Exception as e:
+    print(json.dumps({"status": "init_warning", "sensor": "pms5003", "data": str(e)}) + "\n")
 
 def process_command(command, request_meta=None):
     if command == 'read-pms5003':
         try:
-            # ...existing code...
+            if pms5003 is None:
+                raise RuntimeError("PMS5003 sensor not available - check power and connection")
             data = pms5003.read()
             response_data = [
                 {"slug": "pm1_0_standard", "name": "PM1.0 (standard)", "value": data.pm_ug_per_m3(1.0)},

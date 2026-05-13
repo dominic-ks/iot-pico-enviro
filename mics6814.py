@@ -1,3 +1,4 @@
+import json
 from pimoroni_i2c import PimoroniI2C
 from breakout_mics6814 import BreakoutMICS6814
 
@@ -11,7 +12,7 @@ try:
     gas = BreakoutMICS6814(i2c)
     gas.set_brightness(1.0)
 except RuntimeError as e:
-    print(f"MICS6814 initialization warning: {e}")
+    print(json.dumps({"status": "init_warning", "sensor": "mics6814", "data": str(e)}) + "\n")
 
 def read_mics6814():
     """Read MICS6814 gas sensor values and return as a dictionary"""
