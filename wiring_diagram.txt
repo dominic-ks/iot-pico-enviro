@@ -1,0 +1,83 @@
+RASPBERRY PI PICO — WIRING DIAGRAM
+===================================
+All sensors require GND (any GND pin, e.g. Pin 38).
+Most sensors powered from 3.3V (Pin 36). Exception: PMS5003 requires 5V (external supply).
+
+                           ┌───[USB]───┐
+                      GP0  │ 1      40 │  VBUS
+                      GP1  │ 2      39 │  VSYS
+                      GND  │ 3      38 │  GND
+PMS5003 RESET ─────►  GP2  │ 4      37 │  3V3_EN
+PMS5003 ENABLE ────►  GP3  │ 5      36 │  3V3(OUT)   ◄──────  3.3V (DHT22, MQ135, MICS6814, BME680)
+UART1 TX→PMS5003 RX►  GP4  │ 6      35 │  ADC_VREF
+UART1 RX←PMS5003 TX►  GP5  │ 7      34 │  GP28
+                      GND  │ 8      33 │  GND
+DHT22 DATA ────────►  GP6  │ 9      32 │  GP27/ADC1  ◄────  MQ135 Analog Out
+                      GP7  │ 10     31 │  GP26       ◄────  MQ135 Digital Out
+                      GP8  │ 11     30 │  RUN
+                      GP9  │ 12     29 │  GP22
+                      GND  │ 13     28 │  GND
+                     GP10  │ 14     27 │  GP21
+                     GP11  │ 15     26 │  GP20
+                     GP12  │ 16     25 │  GP19       ◄────  BME680 SCL  (I2C1)
+                     GP13  │ 17     24 │  GP18       ◄────  BME680 SDA  (I2C1)
+                      GND  │ 18     23 │  GND
+                     GP14  │ 19     22 │  GP17       ◄────  MICS6814 SCL (I2C0)
+                     GP15  │ 20     21 │  GP16       ◄────  MICS6814 SDA (I2C0)
+                           └───────────┘
+                     LED (GP25, internal) — Onboard status LED
+
+
+SENSOR CONNECTIONS
+==================
+
+  PMS5003  (Particulate Matter Sensor)
+  ─────────────────────────────────────
+  VCC  →  5V     (external supply — do NOT use Pico 3.3V or VBUS)
+  GND  →  GND    (Pin 38)  [also connect external supply GND to Pico GND]
+  TX   →  GP5    (Pin  7)  [Pico UART1 RX]
+  RX   →  GP4    (Pin  6)  [Pico UART1 TX]
+  RST  →  GP2    (Pin  4)
+  SET  →  GP3    (Pin  5)
+
+  DHT22  (Temperature & Humidity)               * Not for use alongside BME680
+  ─────────────────────────────────────
+  VCC  →  3.3V   (Pin 36)
+  GND  →  GND    (Pin 38)
+  DATA →  GP6    (Pin  9)  [10kΩ pull-up to 3.3V recommended]
+
+  MQ135  (CO2 / Air Quality)
+  ─────────────────────────────────────
+  VCC  →  3.3V   (Pin 36)
+  GND  →  GND    (Pin 38)
+  AOUT →  GP27   (Pin 32)  [ADC1 — analog reading]
+  DOUT →  GP26   (Pin 31)  [digital threshold output]
+
+  MICS6814  (Gas Sensor — Oxidising / Reducing / NH3)
+  ─────────────────────────────────────
+  VCC  →  3.3V   (Pin 36)
+  GND  →  GND    (Pin 38)
+  SDA  →  GP16   (Pin 21)  [I2C0]
+  SCL  →  GP17   (Pin 22)  [I2C0]
+
+  BME680  (Temperature, Humidity, Pressure & Gas/VOC)  * Not for use alongside DHT22
+  ─────────────────────────────────────
+  VCC  →  3.3V   (Pin 36)
+  GND  →  GND    (Pin 38)
+  SDA  →  GP18   (Pin 24)  [I2C1]
+  SCL  →  GP19   (Pin 25)  [I2C1]
+  ADDR →  GND for 0x76 (default)  /  3.3V for 0x77
+
+
+NOTES
+=====
+- DHT22 and BME680 both measure temperature and humidity. Only one should be
+  active in firmware at a time, though both can be physically wired simultaneously.
+- I2C0 (MICS6814) and I2C1 (BME680) are on separate buses — no address conflict.
+- The MQ135 uses GP26 as a simple digital input; its ADC0 capability is unused.
+- The onboard LED is driven via machine.Pin("LED") — resolves to GP25 internally
+  on a standard Pico, or via the WiFi chip GPIO on a Pico W.
+- All sensors require a GND connection to the Pico (any GND pin).
+- All sensors except PMS5003 are powered from 3.3V (Pin 36). Do not connect these to 5V.
+- PMS5003 requires 5V from an external supply. Connect the external supply GND
+  to a Pico GND pin to ensure a common ground reference.

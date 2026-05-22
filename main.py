@@ -7,6 +7,7 @@ import machine
 from adc import read_mq135
 from mics6814 import read_mics6814
 from dht22 import read_dht22
+from bme680 import read_bme680
 
 # Initialize the LED
 led = machine.Pin("LED", machine.Pin.OUT)
@@ -77,6 +78,19 @@ def process_command(command, request_meta=None):
             response_data = [
                 {"slug": "temperature", "name": "Temperature (°C)", "value": dht22_data["temperature"]},
                 {"slug": "humidity", "name": "Humidity (%)", "value": dht22_data["humidity"]},
+            ]
+            response = {"receivedCommand": command, "status": "success", "data": response_data}
+        except Exception as e:
+            response = {"receivedCommand": command, "status": "fail", "data": str(e)}
+    elif command == 'read-bme680':
+        try:
+            bme680_data = read_bme680()
+            response_data = [
+                {"slug": "temperature", "name": "Temperature (°C)", "value": bme680_data["temperature"]},
+                {"slug": "pressure", "name": "Pressure (hPa)", "value": bme680_data["pressure"]},
+                {"slug": "humidity", "name": "Humidity (%)", "value": bme680_data["humidity"]},
+                {"slug": "gas_resistance", "name": "Gas Resistance (Ω)", "value": bme680_data["gas_resistance"]},
+                {"slug": "gas_valid", "name": "Gas Reading Valid", "value": bme680_data["gas_valid"]},
             ]
             response = {"receivedCommand": command, "status": "success", "data": response_data}
         except Exception as e:

@@ -9,13 +9,16 @@ GP5  (Pin 7):  Input  - UART1 RX (connected to PMS5003 sensor TX)
 GP6  (Pin 9):  Input  - DHT22 sensor data pin (with pull-up resistor to 3.3V)
 GP16 (Pin 21): I2C0 SDA (connected to MICS-6814 sensor SDA)
 GP17 (Pin 22): I2C0 SCL (connected to MICS-6814 sensor SCL)
-GP25 (Pin 25): Output - Onboard LED (used for status/indication, e.g., MQ135 threshold alerts)
+GP18 (Pin 24): I2C1 SDA (connected to BME680 sensor SDA)
+GP19 (Pin 25): I2C1 SCL (connected to BME680 sensor SCL)
+GP25 (internal): Output - Onboard LED (used for status/indication, e.g., MQ135 threshold alerts)
 GP26 (Pin 31): Input  - Digital pin (likely connected to MQ135 sensor for digital output)
 GP27 (Pin 32): ADC1   - Analog input (connected to MQ135 sensor analog output)
 ```
 
 ### Additional Notes
-- **I2C (MICS-6814)**: Uses I2C0 with default pull-ups (internal or external resistors may be needed if not provided by the breakout board).
+- **I2C0 (MICS-6814)**: Uses I2C0 on GP16/GP17. Internal or external pull-ups may be needed if not provided by the breakout board.
+- **I2C1 (BME680)**: Uses I2C1 on GP18/GP19. Default I2C address 0x76 (bridge the ADDR solder pads on the breakout to change to 0x77). Measures temperature, pressure, humidity, and gas resistance (VOC/air quality indicator). Requires ~20 min burn-in for stable gas readings.
 - **UART (PMS5003)**: Uses UART1 at 9600 baud for serial communication with the particulate sensor.
 - **ADC (MQ135)**: GP27 is ADC channel 1 (ADC1). The code reads 16-bit values and performs calculations for CO2 PPM estimation.
 - **DHT22**: Uses a single data pin (GP6) for temperature and humidity readings. Requires a 10kΩ pull-up resistor between the data pin and 3.3V (internal pull-up is enabled in code, but external is recommended for reliability).
